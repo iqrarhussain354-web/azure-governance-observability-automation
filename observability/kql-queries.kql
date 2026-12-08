@@ -1,0 +1,17 @@
+// 1. Application Insights - Staging vs Production Exception Rate (Last 24h)
+AppExceptions
+| where TimeGenerated > ago(24h)
+| summarize Exceptions = count() by bin(TimeGenerated, 1h), AppRoleName
+| order by TimeGenerated desc
+
+// 2. Virtual Machines - Heartbeat SLA Audit across Workload Subscriptions
+Heartbeat
+| where TimeGenerated > ago(1h)
+| summarize LastHeartbeat = max(TimeGenerated) by Computer, SubscriptionId
+| extend Status = iff(LastHeartbeat < ago(10m), "MissingHeartbeat", "Healthy")
+
+// 3. Azure App Services - HTTP 5xx Server Errors
+AppServiceHTTPLogs
+| where TimeGenerated > ago(24h) and ScStatus >= 500
+| summarize ServerErrors = count() by CsHost, ScStatus
+| order by ServerErrors desc

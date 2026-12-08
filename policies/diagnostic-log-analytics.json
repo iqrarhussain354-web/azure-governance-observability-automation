@@ -1,0 +1,37 @@
+{
+  "properties": {
+    "displayName": "Observability - Forward App Services Diagnostics to Log Analytics Workspace",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "description": "Audits and routes Azure App Services diagnostic logs to the central Log Analytics Workspace for Azure Monitor & Operator visibility.",
+    "metadata": {
+      "category": "Monitoring",
+      "version": "1.0.0"
+    },
+    "parameters": {
+      "logAnalyticsWorkspaceId": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Log Analytics Workspace Resource ID",
+          "description": "Central workspace receiving Staging and Production telemetry."
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "field": "type",
+        "equals": "Microsoft.Web/sites"
+      },
+      "then": {
+        "effect": "auditIfNotExists",
+        "details": {
+          "type": "Microsoft.Insights/diagnosticSettings",
+          "existenceCondition": {
+            "field": "Microsoft.Insights/diagnosticSettings/workspaceId",
+            "equals": "[parameters('logAnalyticsWorkspaceId')]"
+          }
+        }
+      }
+    }
+  }
+}

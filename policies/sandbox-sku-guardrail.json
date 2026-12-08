@@ -1,0 +1,45 @@
+{
+  "properties": {
+    "displayName": "Sandbox FinOps Guardrail - Allowed Virtual Machine SKUs",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "description": "Restricts Sandbox Management Group (Team A / Team B) to cost-controlled VM SKUs.",
+    "metadata": {
+      "category": "FinOps",
+      "version": "1.0.0"
+    },
+    "parameters": {
+      "listOfAllowedSKUs": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed VM SKUs",
+          "description": "Approved low-cost VM SKUs for Sandbox experimentation."
+        },
+        "defaultValue": [
+          "Standard_B2s",
+          "Standard_B2ms",
+          "Standard_D2s_v5"
+        ]
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Compute/virtualMachines"
+          },
+          {
+            "not": {
+              "field": "Microsoft.Compute/virtualMachines/sku.name",
+              "in": "[parameters('listOfAllowedSKUs')]"
+            }
+          }
+        ]
+      },
+      "then": {
+        "effect": "deny"
+      }
+    }
+  }
+}
